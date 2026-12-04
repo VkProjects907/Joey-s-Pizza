@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+# Joey's Pizza 
 
-First, run the development server:
+This is a standard Next.js fullstack developed web application using Next.js for fullstack development with MongoDB as the database. This is about a pizza web application that is familiar to users on the modern web. It utilizes many of the same features and functionality of a live pizza web application. It allows users to create an account and to verify it using a phone number while having the option for password reset using either email or phone number. Users are able to select pizzas that they'd like to order and proceed to checkout from their cart. And they're able to use several payment methods such as credit cards and apple pay for a live demo test of its functionality. And they're provided with an order confirmation page and number to view the current status of their order. This project solely demonstrates modern user functionality found in real-world web applications that are widely used today. 
+
+
+## Demo
+The provided link below is where users can freely test out this demo live on Netlify.
+
+Link: https://joeysartisanpizza.netlify.app/
+
+
+## Run Locally
+
+Clone the project
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+  git clone https://github.com/VkProjects907/Joey-s-Pizza.git
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Go to the project directory
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+  cd Joey-s-Pizza-main
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Install dependencies
 
-## Learn More
+```bash
+  npm install
+```
 
-To learn more about Next.js, take a look at the following resources:
+Start the server
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+  npm run start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Run Locally using Download
 
-## Deploy on Vercel
+Download the ZIP file.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+  Download ZIP.
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Go to the project directory
+
+```bash
+  cd Joey-s-Pizza-main
+```
+
+Install dependencies
+
+```bash
+  npm install
+```
+
+Start the server
+
+```bash
+  npm run start
+```
