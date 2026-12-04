@@ -34,7 +34,7 @@ export default async function AdminPage() {
                   <td className="p-3">{new Intl.NumberFormat("en-US", {
                     style: "currency", currency: String(order.currency || "USD").toUpperCase(),
                   }).format(order.totalCents / 100)}</td>
-                  <td className="p-3">{new Date(order.paidAt || order.createdAt).toLocaleString("en-US")}</td>
+                  <td className="p-3">{new Date(order.paidAt || order.createdAt).toLocaleString("en-US", { timeZone: "America/Los_Angeles", timeZoneName: "short" })}</td>
                 </tr>
               ))}
             </tbody>
