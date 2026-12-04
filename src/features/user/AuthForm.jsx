@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { clearAddress, updateName } from "./userSlice";
@@ -12,7 +11,6 @@ function AuthForm({ mode }) {
   const isSignup = mode === "register";
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const router = useRouter();
   const dispatch = useDispatch();
 
   async function handleSubmit(event) {
@@ -35,8 +33,7 @@ function AuthForm({ mode }) {
       dispatch(clearCart());
       dispatch(clearAddress());
       clearGuestContact();
-      router.push("/account");
-      router.refresh();
+      window.location.replace("/account");
     } catch (submitError) {
       setError(submitError.message || "Please try again.");
       setIsSubmitting(false);
@@ -64,6 +61,7 @@ function AuthForm({ mode }) {
       <button className="rounded-full bg-yellow-400 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-stone-800 hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Please wait…" : isSignup ? "Create account" : "Sign in"}
       </button>
+      {!isSignup && <Link className="block text-sm text-blue-700 underline" href="/reset-password">Forgot password?</Link>}
       <p className="text-sm text-stone-600">
         {isSignup ? "Already have an account? " : "New here? "}
         <Link className="underline" href={isSignup ? "/login" : "/signup"}>{isSignup ? "Sign in" : "Create an account"}</Link>

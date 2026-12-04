@@ -1,12 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import StoreProvider from "./StoreProvider";
 
-const StoreProvider = dynamic(() => import("./StoreProvider"), {
-  ssr: false,
-  loading: () => null,
-});
-
-export default function Providers({ children }) {
-  return <StoreProvider>{children}</StoreProvider>;
+export default function Providers({ children, accountName }) {
+  return <StoreProvider accountName={accountName}>{children}</StoreProvider>;
 }

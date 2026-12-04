@@ -39,7 +39,16 @@ yarn-error.log*
 # local deployment and patch backups
 .netlify/
 .codex-stripe-backup-*/
+.codex-a2p-backup-*/
+*.codex-backup-*
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Markdown files
+Agents.md 
+AGENTS.md
+ARCHITECTURE.md
+PROJECT_CONTEXT.md
+TASK_LOG.md

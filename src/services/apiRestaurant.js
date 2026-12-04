@@ -1,7 +1,10 @@
 const API_URL = "https://react-fast-pizza-api.jonas.io/api";
 
-export async function getMenu() {
-  const res = await fetch(`${API_URL}/menu`, { cache: "no-store" });
+export async function getMenu({ revalidate } = {}) {
+  const res = await fetch(`${API_URL}/menu`, {
+    ...(revalidate ? { next: { revalidate } } : { cache: "no-store" }),
+    signal: AbortSignal.timeout(8000),
+  });
   if (!res.ok) throw new Error("Failed getting menu");
   const { data } = await res.json();
   return data;

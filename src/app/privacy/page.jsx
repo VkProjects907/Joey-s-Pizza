@@ -56,7 +56,9 @@ export default function PrivacyPolicyPage() {
           We use service providers such as MongoDB, Stripe, Resend, Twilio, and
           Netlify to operate the demo, store orders, process test payments,
           deliver messages, and host the website. These providers process
-          information as needed to provide their services.
+          information as needed to provide their services. The delivery
+          form also sends street and locality details to public address and
+          tax lookup services to suggest a match and estimate sales tax.
         </p>
         <p>
           <strong>

@@ -35,6 +35,9 @@ const OrderSchema = new mongoose.Schema(
       phone: { type: String, required: true, trim: true },
       smsPhone: { type: String, trim: true },
       address: { type: String, required: true, trim: true },
+      city: { type: String, trim: true },
+      state: { type: String, trim: true },
+      zip: { type: String, trim: true },
       email: { type: String, trim: true, lowercase: true, maxlength: 254 },
       smsOptIn: { type: Boolean, default: false },
     },
@@ -50,6 +53,9 @@ const OrderSchema = new mongoose.Schema(
     priority: { type: Boolean, default: false },
     subtotalCents: { type: Number, required: true, min: 0 },
     priorityFeeCents: { type: Number, default: 0, min: 0 },
+    taxCents: { type: Number, default: 0, min: 0 },
+    taxRate: { type: Number, default: 0, min: 0, max: 1 },
+    taxLocation: { type: String, trim: true, default: "" },
     totalCents: { type: Number, required: true, min: 0 },
     currency: { type: String, default: "USD" },
     paymentStatus: {
@@ -69,7 +75,7 @@ const OrderSchema = new mongoose.Schema(
       sms: { type: NotificationChannelSchema, default: () => ({}) },
     },
   },
-  { timestamps: true },
+  { timestamps: true, optimisticConcurrency: true },
 );
 
 OrderSchema.index({ pendingExpiresAt: 1 }, { expireAfterSeconds: 0 });

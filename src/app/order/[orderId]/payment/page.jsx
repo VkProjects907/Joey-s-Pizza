@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import StripePaymentForm from "../../../../features/order/StripePaymentForm";
+import CheckoutLinkStatus from "../../../../features/order/CheckoutLinkStatus";
 import { getTrackedOrder } from "../../../../../lib/orders";
-import { formatCurrency } from "../../../../utils/helpers";
 
 export default async function PaymentPage({ params, searchParams }) {
   const { orderId: accessToken } = await params;
   const query = searchParams ? await searchParams : {};
   const order = await getTrackedOrder(accessToken);
 
-  if (!order) return <p className="px-4 py-6">We couldn't find that order.</p>;
+  if (!order) return <p className="px-4 py-6">We couldn&apos;t find that order.</p>;
   if (!order.canManage) {
     return <p className="px-4 py-6">Open the private tracking link from your order to continue to payment.</p>;
   }
@@ -30,32 +30,10 @@ export default async function PaymentPage({ params, searchParams }) {
         </p>
       )}
 
-      <div className="space-y-3 rounded-md bg-stone-100 p-5">
-        <ul className="divide-y divide-stone-300">
-          {order.cart.map((item) => (
-            <li className="flex justify-between gap-4 py-3" key={item.pizzaId}>
-              <span>{item.quantity}&times; {item.name}</span>
-              <span>{formatCurrency(item.totalPrice)}</span>
-            </li>
-          ))}
-        </ul>
-        {order.priority && <p className="text-sm">Priority fee: {formatCurrency(order.priorityPrice)}</p>}
-        <p className="border-t border-stone-300 pt-3 text-lg font-bold">
-          Total: {formatCurrency(order.orderPrice + order.priorityPrice)}
-        </p>
-        <p className="text-sm text-stone-600">Payment status: {order.paymentStatus}</p>
-      </div>
-
-      {order.paymentStatus !== "refunded" && (
-        <StripePaymentForm
-          accessToken={accessToken}
-          customer={order.customer}
-          totalCents={Math.round((order.orderPrice + order.priorityPrice) * 100)}
-        />
-      )}
+      <StripePaymentForm key={accessToken} accessToken={accessToken} initialOrder={order} />
 
       <Link className="inline-block text-sm text-blue-700 underline" href={`/order/new?accessToken=${encodeURIComponent(accessToken)}`}>
-        Back to contact information
+        <CheckoutLinkStatus label="Back to contact information" pendingLabel="Opening contact information…" />
       </Link>
     </section>
   );

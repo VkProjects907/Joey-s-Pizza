@@ -17,13 +17,17 @@ export const fetchAddress = createAsyncThunk(
       longitude: positionObj.coords.longitude,
     };
 
-    // 2) Then we use a reverse geocoding API to get a description of the user's address, so we can display it the order form, so that the user can correct it if wrong
+    // Reverse geocoding can suggest locality fields. The customer enters the street.
     const addressObj = await getAddress(position);
-    const address = `${addressObj?.locality}, ${addressObj?.city} ${addressObj?.postcode}, ${addressObj?.countryName}`;
+    const location = addressObj?.countryCode === "US" ? {
+      city: addressObj.city || addressObj.locality || "",
+      state: /^US-[A-Z]{2}$/.test(addressObj.principalSubdivisionCode || "") ? addressObj.principalSubdivisionCode.slice(3) : "",
+      zip: /^\d{5}(?:-\d{4})?$/.test(addressObj.postcode || "") ? addressObj.postcode : "",
+    } : {};
 
     // 3) Then we return an object with the data that we are interested in.
     // Payload of the FULFILLED state
-    return { position, address };
+    return { position, location };
   }
 );
 
@@ -31,7 +35,6 @@ const initialState = {
   username: '',
   status: 'idle',
   position: {},
-  address: '',
   error: '',
 };
 
@@ -44,22 +47,20 @@ const userSlice = createSlice({
     },
     clearAddress(state) {
       state.position = {};
-      state.address = '';
       state.error = '';
       state.status = 'idle';
     },
   },
   extraReducers: (builder) =>
     builder
-      .addCase(fetchAddress.pending, (state, action) => {
+      .addCase(fetchAddress.pending, (state) => {
         state.status = 'loading';
       })
       .addCase(fetchAddress.fulfilled, (state, action) => {
         state.position = action.payload.position;
-        state.address = action.payload.address;
         state.status = 'idle';
       })
-      .addCase(fetchAddress.rejected, (state, action) => {
+      .addCase(fetchAddress.rejected, (state) => {
         state.status = 'error';
         state.error =
           'There was a problem getting your address. Make sure to fill this field!';

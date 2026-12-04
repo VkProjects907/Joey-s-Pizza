@@ -1,7 +1,6 @@
 import Link from "next/link";
 import OrderItem from "./OrderItem";
 import LiveCountdown from "./LiveCountdown";
-import { getMenu } from "../../services/apiRestaurant";
 import { getTrackedOrder } from "../../../lib/orders";
 import { formatCurrency, formatDate } from "../../utils/helpers";
 
@@ -9,7 +8,7 @@ export default async function OrderPage({ params }) {
   const { orderId: accessTokenOrNumber } = await params;
   const order = await getTrackedOrder(accessTokenOrNumber);
   if (!order) {
-    return <p className="px-4 py-6">We couldn't find that order. Check your tracking link or confirmation number and try again.</p>;
+    return <p className="px-4 py-6">We couldn&apos;t find that order. Check your tracking link or confirmation number and try again.</p>;
   }
   if (order.paymentStatus !== "paid") {
     return (
@@ -29,19 +28,14 @@ export default async function OrderPage({ params }) {
     );
   }
 
-  let menu = [];
-  try {
-    menu = await getMenu();
-  } catch {
-    // The saved order can still be tracked if the menu service is unavailable.
-  }
-
   const {
     orderNumber,
-    status,
+    status = "received",
     priority,
     priorityPrice,
     orderPrice,
+    taxCents,
+    totalCents,
     estimatedDelivery,
     paymentStatus,
     cart,
@@ -50,7 +44,7 @@ export default async function OrderPage({ params }) {
   return (
     <div className="space-y-8 px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">Order #{orderNumber} status</h2>
+        <h1 className="text-xl font-semibold">Order #{orderNumber} status</h1>
         <div className="space-x-2">
           {priority && (
             <span className="rounded-full bg-red-500 px-3 py-1 text-sm font-semibold uppercase text-red-50">
@@ -64,21 +58,19 @@ export default async function OrderPage({ params }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 bg-stone-200 px-6 py-5">
-        <p className="font-medium">
-          <LiveCountdown deliveryAt={estimatedDelivery} />
-        </p>
-        <p className="text-xs text-stone-500">
-          (Estimated delivery: {formatDate(estimatedDelivery)})
-        </p>
+        {estimatedDelivery && Number.isFinite(new Date(estimatedDelivery).getTime()) ? (
+          <>
+            <p className="font-medium"><LiveCountdown deliveryAt={estimatedDelivery} /></p>
+            <p className="text-xs text-stone-500">(Estimated delivery: {formatDate(estimatedDelivery)})</p>
+          </>
+        ) : (
+          <p className="font-medium">Delivery estimate pending</p>
+        )}
       </div>
 
       <ul className="divide-y divide-stone-200 border-b border-t">
         {cart.map((item) => (
-          <OrderItem
-            item={item}
-            key={item.pizzaId}
-            ingredients={menu.find((pizza) => String(pizza.id) === item.pizzaId)?.ingredients ?? []}
-          />
+          <OrderItem item={item} key={item.pizzaId} />
         ))}
       </ul>
 
@@ -91,7 +83,8 @@ export default async function OrderPage({ params }) {
             Priority fee: {formatCurrency(priorityPrice)}
           </p>
         )}
-        <p className="font-bold">Order total: {formatCurrency(orderPrice + priorityPrice)}</p>
+        <p className="text-sm">Demo sales tax: {formatCurrency((taxCents || 0) / 100)}</p>
+        <p className="font-bold">Order total: {formatCurrency(totalCents / 100)}</p>
         <p className="text-sm font-medium text-stone-600">
           Payment: {paymentStatus === "paid" ? "Paid (Stripe test mode)" : paymentStatus}
         </p>

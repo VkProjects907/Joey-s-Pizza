@@ -50,7 +50,7 @@ export default function EditOrderContact({ accessToken, initialCustomer }) {
       <summary className="cursor-pointer font-semibold">Edit contact information</summary>
       <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
         <p className="text-sm text-stone-600">
-          Update the delivery contact and email for your order. Stripe's collected phone is saved to the order after payment;
+          Update the delivery contact and email for your order. Stripe&apos;s collected phone is saved to the order after payment;
           the email is prefilled in Stripe and synchronized back after a successful payment. To change it, update it here before checkout. Saving
           changes closes any open checkout session.
         </p>

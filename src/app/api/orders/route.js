@@ -4,6 +4,7 @@ import { cleanupUnpaidOrders, hashAccessToken } from "../../../../lib/orders";
 import Order from "../../../../models/Order";
 import { getMenu } from "../../../services/apiRestaurant";
 import { getCurrentUser } from "../../../../lib/auth";
+import { lookupSalesTax, totalWithSalesTax, validTaxDestination } from "../../../../lib/salesTax";
 
 export const runtime = "nodejs";
 
@@ -21,6 +22,9 @@ export async function POST(request) {
     const customerName = String(input.customer ?? "").trim();
     const phone = String(input.phone ?? "").trim();
     const address = String(input.address ?? "").trim();
+    const city = String(input.city ?? "").trim();
+    const state = String(input.state ?? "").trim().toUpperCase();
+    const zip = String(input.zip ?? "").trim();
     const email = String(input.email ?? "").trim().toLowerCase();
     const smsOptIn = input.smsOptIn === true || input.smsOptIn === "true";
 
@@ -40,8 +44,11 @@ export async function POST(request) {
     if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
       return NextResponse.json({ message: "Enter a valid email address." }, { status: 400 });
     }
-    if (address.length < 5 || address.length > 300) {
+    if (address.length < 5 || address.length > 100) {
       return NextResponse.json({ message: "Enter a valid delivery address." }, { status: 400 });
+    }
+    if (!validTaxDestination({ city, state, zip })) {
+      return NextResponse.json({ message: "Enter a delivery city, two-letter state, and ZIP code." }, { status: 400 });
     }
     if (!Array.isArray(input.cart) || input.cart.length === 0 || input.cart.length > 30) {
       return NextResponse.json({ message: "Your cart is empty or invalid." }, { status: 400 });
@@ -78,6 +85,13 @@ export async function POST(request) {
     );
     const priority = input.priority === true;
     const priorityFeeCents = priority ? Math.round(subtotalCents * 0.2) : 0;
+    let tax;
+    try {
+      tax = await lookupSalesTax({ street: address, city, state, zip });
+    } catch (taxError) {
+      return NextResponse.json({ message: taxError.message || "Could not calculate demo tax for this delivery address." }, { status: 422 });
+    }
+    const totals = totalWithSalesTax(subtotalCents, priorityFeeCents, tax.rate);
     const rawPosition = String(input.position ?? "").split(",").map(Number);
     const position = rawPosition.length === 2 && rawPosition.every(Number.isFinite)
       ? { latitude: rawPosition[0], longitude: rawPosition[1] }
@@ -94,6 +108,9 @@ export async function POST(request) {
         phone: smsOptIn ? normalizedSmsPhone : phone,
         smsPhone: smsOptIn ? normalizedSmsPhone : undefined,
         address,
+        city,
+        state,
+        zip,
         email,
         smsOptIn,
       },
@@ -102,7 +119,9 @@ export async function POST(request) {
       priority,
       subtotalCents,
       priorityFeeCents,
-      totalCents: subtotalCents + priorityFeeCents,
+      ...totals,
+      taxRate: tax.rate,
+      taxLocation: tax.location,
       currency: "USD",
       paymentStatus: "pending",
       orderStatus: "pending_payment",

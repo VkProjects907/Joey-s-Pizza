@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".codex-stripe-backup-*/**",
+    ".codex-a2p-backup-*/**",
+    "**/*.codex-backup-*",
   ]),
 ]);
 

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "../../../lib/auth";
 import { cleanupUnpaidOrders, reconcileUserPayments } from "../../../lib/orders";
 import Order from "../../../models/Order";
+import PhoneVerification from "../../features/user/PhoneVerification";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your account | Joey's Pizza" };
@@ -26,6 +27,7 @@ export default async function AccountPage() {
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-stone-900">Welcome, {user.name}</h1>
         <p className="mt-2 text-sm text-stone-600">Signed in as {user.email}</p>
       </div>
+      <PhoneVerification initialPhone={user.phone} initiallyVerified={user.phoneVerified} />
       <div className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

@@ -4,22 +4,36 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Button from "../../ui/Button";
+import DeliveryAddressFields from "./DeliveryAddressFields";
+import CheckoutLinkStatus from "./CheckoutLinkStatus";
 import { formatCurrency } from "../../utils/helpers";
 
 export default function EditPendingOrderContact({ accessToken, order }) {
-  const [customer, setCustomer] = useState({
+  const savedContact = {
     name: order.customer?.name || "",
     phone: order.customer?.phone || "+1 ",
     address: order.customer?.address || "",
+    city: order.customer?.city || "",
+    state: order.customer?.state || "",
+    zip: order.customer?.zip || "",
     email: order.customer?.email || "",
-  });
-  const [smsOptIn, setSmsOptIn] = useState(false);
+  };
+  const savedSmsOptIn = Boolean(order.customer?.smsOptIn);
+  const [customer, setCustomer] = useState(savedContact);
+  const [smsOptIn, setSmsOptIn] = useState(savedSmsOptIn);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const router = useRouter();
+  const paymentPath = `/order/${encodeURIComponent(accessToken)}/payment`;
+  const hasChanges = smsOptIn !== savedSmsOptIn
+    || Object.keys(savedContact).some((key) => savedContact[key] !== customer[key]);
 
   function updateField(event) {
-    setCustomer((current) => ({ ...current, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+    if (name === "phone" && value.replace(/[\s().-]/g, "") !== customer.phone.replace(/[\s().-]/g, "")) {
+      setSmsOptIn(false);
+    }
+    setCustomer((current) => ({ ...current, [name]: value }));
   }
 
   async function handleSubmit(event) {
@@ -27,6 +41,11 @@ export default function EditPendingOrderContact({ accessToken, order }) {
     if (isSaving) return;
     setError("");
     setIsSaving(true);
+
+    if (!hasChanges) {
+      router.replace(paymentPath);
+      return;
+    }
 
     try {
       const response = await fetch(`/api/orders/${encodeURIComponent(accessToken)}`, {
@@ -36,8 +55,7 @@ export default function EditPendingOrderContact({ accessToken, order }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || "Could not save contact information.");
-      router.replace(`/order/${encodeURIComponent(accessToken)}/payment`);
-      router.refresh();
+      router.replace(paymentPath);
     } catch (saveError) {
       setError(saveError.message || "Could not save contact information.");
       setIsSaving(false);
@@ -49,7 +67,7 @@ export default function EditPendingOrderContact({ accessToken, order }) {
       <div>
         <p className="text-sm font-semibold text-amber-700">Checkout details</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-stone-900">Update contact information</h1>
-        <p className="mt-2 text-sm text-stone-600">Your cart and order total are preserved. Save the changes to return to payment.</p>
+        <p className="mt-2 text-sm text-stone-600">If you change the delivery address, we’ll refresh the tax estimate before you return to payment.</p>
       </div>
 
       <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
@@ -62,8 +80,8 @@ export default function EditPendingOrderContact({ accessToken, order }) {
           ))}
         </ul>
         <div className="mt-2 flex justify-between border-t border-stone-200 pt-3 font-bold text-stone-900">
-          <span>Order total</span>
-          <span>{formatCurrency(order.orderPrice + order.priorityPrice)}</span>
+          <span>Current order total</span>
+          <span>{formatCurrency((order.totalCents ?? Math.round((order.orderPrice + order.priorityPrice) * 100)) / 100)}</span>
         </div>
       </div>
 
@@ -90,14 +108,20 @@ export default function EditPendingOrderContact({ accessToken, order }) {
           Email for Stripe checkout (optional)
           <input className="input mt-1 w-full" name="email" type="email" autoComplete="email" value={customer.email} onChange={updateField} maxLength={254} />
         </label>
-        <label className="block text-sm font-medium text-stone-700">
-          Delivery address
-          <input className="input mt-1 w-full" name="address" autoComplete="street-address" value={customer.address} onChange={updateField} required minLength={5} maxLength={300} />
-        </label>
+        <DeliveryAddressFields
+          value={customer}
+          onChange={(fields) => setCustomer((current) => ({ ...current, ...fields }))}
+        />
         {error && <p role="alert" className="rounded-md bg-red-100 p-3 text-sm text-red-700">{error}</p>}
-        <Button type="primary" htmlType="submit" disabled={isSaving}>
-          {isSaving ? "Saving..." : "Save and return to payment"}
-        </Button>
+        {hasChanges || isSaving ? (
+          <Button type="primary" htmlType="submit" disabled={isSaving}>
+            {isSaving ? "Returning to payment…" : "Save and return to payment"}
+          </Button>
+        ) : (
+          <Button type="primary" to={paymentPath}>
+            <CheckoutLinkStatus label="Back to payment" pendingLabel="Opening payment…" />
+          </Button>
+        )}
       </form>
     </section>
   );

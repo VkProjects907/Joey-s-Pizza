@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useNavigationLoading } from "../../ui/NavigationLoadingProvider";
 
 function SearchOrder() {
   const [query, setQuery] = useState("");
   const router = useRouter();
-  const { startNavigation } = useNavigationLoading();
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -16,7 +14,6 @@ function SearchOrder() {
     const isAccessToken = /^[a-f0-9]{64}$/i.test(code);
     if (!isOrderNumber && !isAccessToken) return;
 
-    startNavigation();
     router.push(`/order/${code}`);
     setQuery("");
   }

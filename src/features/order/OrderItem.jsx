@@ -1,6 +1,6 @@
 import { formatCurrency } from "../../utils/helpers";
 
-function OrderItem({ item, ingredients }) {
+function OrderItem({ item }) {
   const { quantity, name, totalPrice } = item;
 
   return (
@@ -13,9 +13,6 @@ function OrderItem({ item, ingredients }) {
         <p className="font-bold">{formatCurrency(totalPrice)}</p>
       </div>
 
-      <p className="text-sm capitalize italic text-stone-500">
-        {ingredients.join(", ")}
-      </p>
     </li>
   );
 }

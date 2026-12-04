@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 
 import { createOrder } from "../../services/apiRestaurant";
 import Button from "../../ui/Button";
 import EmptyCart from "../cart/EmptyCart";
+import LoadingSpinner from "../../ui/LoadingSpinner";
+import DeliveryAddressFields from "./DeliveryAddressFields";
 import { clearCart, getCart, getTotalCartPrice } from "../cart/cartSlice";
 import { formatCurrency } from "../../utils/helpers";
 import { clearAddress, fetchAddress } from "../user/userSlice";
@@ -18,12 +21,13 @@ const isValidPhone = (str) =>
     str,
   );
 
-function CreateOrder() {
+function CreateOrder({ accountOrderRequested }) {
   const [withPriority, setWithPriority] = useState(false);
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [contact, setContact] = useState({ name: "", phone: "+1 ", address: "", email: "" });
+  const [contact, setContact] = useState({ name: "", phone: "+1 ", address: "", city: "", state: "", zip: "", email: "" });
   const dispatch = useDispatch();
+  const router = useRouter();
 
   const {
     status: addressStatus,
@@ -40,7 +44,6 @@ function CreateOrder() {
 
   const cart = useSelector(getCart);
   const totalCartPrice = useSelector(getTotalCartPrice);
-  const accountName = useSelector((state) => state.user.username);
 
   const priorityPrice = withPriority ? totalCartPrice * 0.2 : 0;
   const totalPrice = totalCartPrice + priorityPrice;
@@ -49,7 +52,12 @@ function CreateOrder() {
     event.preventDefault();
     try {
       const result = await dispatch(fetchAddress()).unwrap();
-      setContact((current) => current.address ? current : { ...current, address: result.address });
+      setContact((current) => ({
+        ...current,
+        city: current.city || result.location.city || "",
+        state: current.state || result.location.state || "",
+        zip: current.zip || result.location.zip || "",
+      }));
     } catch {
       // The address error is displayed from the Redux state below.
     }
@@ -70,7 +78,7 @@ function CreateOrder() {
       cart,
       priority: withPriority,
       smsOptIn: data.smsOptIn === "on",
-      accountOrderRequested: Boolean(accountName),
+      accountOrderRequested,
     };
 
     const errors = {};
@@ -96,7 +104,7 @@ function CreateOrder() {
 
       dispatch(clearCart());
 
-      window.location.assign(`/order/${encodeURIComponent(newOrder.id)}/payment`);
+      router.push(`/order/${encodeURIComponent(newOrder.id)}/payment`);
     } catch (error) {
       setFormErrors({
         general: error.message || "Something went wrong. Please try again.",
@@ -106,6 +114,9 @@ function CreateOrder() {
     }
   }
 
+  if (isSubmitting && !cart.length) {
+    return <div className="px-4 py-12"><LoadingSpinner message="Opening secure test payment…" /></div>;
+  }
   if (!cart.length) return <EmptyCart />;
 
   return (
@@ -193,41 +204,17 @@ function CreateOrder() {
           </p>
         </section>
 
-        <div className="relative mb-5 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <label className="sm:basis-40" htmlFor="address">
-            Address
-          </label>
-
-          <div className="grow">
-            <input
-              className="input w-full"
-              type="text"
-              name="address"
-              id="address"
-              disabled={isLoadingAddress}
-              value={contact.address}
-              onChange={(event) => setContact((current) => ({ ...current, address: event.target.value }))}
-              required
-            />
-
-            {addressStatus === "error" && (
-              <p className="mt-2 rounded-md bg-red-100 p-2 text-xs text-red-700">
-                {errorAddress}
-              </p>
-            )}
-          </div>
-
-          {(!position.latitude || !position.longitude) && (
-            <span className="absolute right-[3px] top-[3px] z-50 md:right-[5px] md:top-[5px]">
-              <Button
-                disabled={isLoadingAddress}
-                type="small"
-                onClick={handleGetPosition}
-              >
-                Get position
-              </Button>
-            </span>
-          )}
+        <div className="mb-5">
+          <DeliveryAddressFields
+            value={contact}
+            onChange={(fields) => setContact((current) => ({ ...current, ...fields }))}
+            locationError={addressStatus === "error" ? errorAddress : ""}
+            locationButton={
+              <button type="button" className="text-sm font-medium underline disabled:opacity-50" disabled={isLoadingAddress} onClick={handleGetPosition}>
+                {isLoadingAddress ? "Finding your location…" : "Use my location for city, state and ZIP"}
+              </button>
+            }
+          />
         </div>
 
         <div className="mb-12 flex items-center gap-5">
@@ -268,7 +255,7 @@ function CreateOrder() {
           >
             {isSubmitting
               ? "Placing order..."
-              : `Order now from ${formatCurrency(totalPrice)}`}
+              : `Continue to payment · ${formatCurrency(totalPrice)} before tax`}
           </Button>
         </div>
       </form>
