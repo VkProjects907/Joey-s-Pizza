@@ -47,7 +47,6 @@ yarn-error.log*
 next-env.d.ts
 
 # Markdown files
-Agents.md 
 AGENTS.md
 ARCHITECTURE.md
 PROJECT_CONTEXT.md
